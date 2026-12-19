@@ -21,7 +21,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import me.kekvrose.medlog.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,7 +34,7 @@ fun TagsScreen(
     val tagCounts by viewModel.tagCounts.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Tags") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.page_tags_title)) }) }
     ) { innerPadding ->
         if (tagCounts.isEmpty()) {
             Column(
@@ -42,8 +44,8 @@ fun TagsScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("No tags yet", style = MaterialTheme.typography.bodyLarge)
-                Text("Add tags when logging a case", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.no_tags_yet), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.add_tag_advice), style = MaterialTheme.typography.bodySmall)
             }
         } else {
             LazyColumn(

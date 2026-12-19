@@ -42,7 +42,7 @@ fun SettingsScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
-            SettingsSectionHeader("Backup & Restore")
+            SettingsSectionHeader(stringResource(R.string.backup_category_name))
 
             ListItem(
                 modifier = Modifier
@@ -53,14 +53,17 @@ fun SettingsScreen(
                 },
                 supportingContent = {
                     Text(
-                        text = if (lastBackupTimestamp != null) "Last backup: $lastBackupTimestamp"
-                               else "Never backed up",
+                        text = if (lastBackupTimestamp != null) stringResource(
+                            R.string.last_backup,
+                            lastBackupTimestamp
+                        )
+                               else stringResource(R.string.never_backed_up),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
             ) {
-                Text("Back up now")
+                Text(stringResource(R.string.back_up_now))
             }
 
             HorizontalDivider(modifier = Modifier.padding(start = 16.dp))

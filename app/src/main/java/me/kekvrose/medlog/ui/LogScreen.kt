@@ -41,7 +41,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import me.kekvrose.medlog.R
 import me.kekvrose.medlog.data.Case
 import java.util.UUID
 
@@ -66,7 +68,7 @@ fun LogScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Medlog") },
+                title = { Text(stringResource(R.string.title_name)) },
                 actions = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (activeFilter != null) {
@@ -75,13 +77,13 @@ fun LogScreen(
                                 onClick = { viewModel.setTagFilter(null) },
                                 label = { Text("#$activeFilter") },
                                 trailingIcon = {
-                                    Icon(Icons.Default.Clear, contentDescription = "Clear filter")
+                                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.tag_clear_filter))
                                 },
                                 modifier = Modifier.padding(end = 4.dp)
                             )
                         } else {
                             TextButton(onClick = { showTagMenu = true }) {
-                                Text("Filter")
+                                Text(stringResource(R.string.filter))
                             }
                             DropdownMenu(
                                 expanded = showTagMenu,
@@ -98,7 +100,7 @@ fun LogScreen(
                                 }
                                 if (tagCounts.isEmpty()) {
                                     DropdownMenuItem(
-                                        text = { Text("No tags yet") },
+                                        text = { Text(stringResource(R.string.no_tags_yet)) },
                                         onClick = { showTagMenu = false }
                                     )
                                 }

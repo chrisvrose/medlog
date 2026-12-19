@@ -2,4 +2,14 @@
     <string name="app_name">Medlog</string>
     <string name="restore_from_backup">Restore from backup</string>
     <string name="restore_text_subtitle">Re-import download into local database</string>
+    <string name="backup_category_name"><![CDATA[Backup & Restore]]></string>
+    <string name="never_backed_up">Never backed up</string>
+    <string name="last_backup">Last backup: %1$s</string>
+    <string name="back_up_now">Back up now</string>
+    <string name="title_name">Medlog</string>
+    <string name="tag_clear_filter">Clear filter</string>
+    <string name="filter">Filter</string>
+    <string name="no_tags_yet">No tags yet</string>
+    <string name="page_tags_title">Tags</string>
+    <string name="add_tag_advice">Add tags when logging a case</string>
 </resources>
