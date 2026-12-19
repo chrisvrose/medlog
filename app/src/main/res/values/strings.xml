@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Medlog</string>
+    <string name="restore_from_backup">Restore from backup</string>
+    <string name="restore_text_subtitle">Re-import download into local database</string>
 </resources>
