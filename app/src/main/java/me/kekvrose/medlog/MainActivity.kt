@@ -4,10 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
@@ -15,12 +15,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import me.kekvrose.medlog.ui.AddEditCaseScreen
+import me.kekvrose.medlog.ui.CaseViewModel
+import me.kekvrose.medlog.ui.LogScreen
+import me.kekvrose.medlog.ui.TagsScreen
 import me.kekvrose.medlog.ui.theme.MedlogTheme
+import java.util.UUID
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,58 +41,87 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@PreviewScreenSizes
+enum class TopLevelDestination(
+    val label: String,
+    val icon: ImageVector,
+) {
+    LOG("Log", Icons.Default.Home),
+    TAGS("Tags", Icons.AutoMirrored.Filled.List),
+}
+
 @Composable
 fun MedlogApp() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    val caseViewModel: CaseViewModel = viewModel(factory = CaseViewModel.Factory)
+    var currentTab by rememberSaveable { mutableStateOf(TopLevelDestination.LOG) }
+    val navController = rememberNavController()
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
-            AppDestinations.entries.forEach {
+            TopLevelDestination.entries.forEach { dest ->
                 item(
-                    icon = {
-                        Icon(
-                            painterResource(it.icon),
-                            contentDescription = it.label
-                        )
-                    },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
+                    icon = { Icon(dest.icon, contentDescription = dest.label) },
+                    label = { Text(dest.label) },
+                    selected = currentTab == dest,
+                    onClick = {
+                        currentTab = dest
+                        // Pop any detail screens when switching tabs
+                        navController.popBackStack(navController.graph.startDestinationId, false)
+                    }
                 )
             }
         }
     ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+        NavHost(navController = navController, startDestination = "log") {
+            composable("log") {
+                LogScreen(
+                    viewModel = caseViewModel,
+                    onAddCase = { navController.navigate("add_edit") },
+                    onEditCase = { id -> navController.navigate("add_edit/${id}") },
+                )
+            }
+            composable("tags") {
+                TagsScreen(
+                    viewModel = caseViewModel,
+                    onTagClick = { tag ->
+                        caseViewModel.setTagFilter(tag)
+                        currentTab = TopLevelDestination.LOG
+                        navController.navigate("log") {
+                            popUpTo("log") { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable("add_edit") {
+                AddEditCaseScreen(
+                    caseId = null,
+                    viewModel = caseViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = "add_edit/{caseId}",
+                arguments = listOf(navArgument("caseId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("caseId")
+                    ?.let { UUID.fromString(it) }
+                AddEditCaseScreen(
+                    caseId = id,
+                    viewModel = caseViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
         }
     }
-}
 
-enum class AppDestinations(
-    val label: String,
-    val icon: Int,
-) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MedlogTheme {
-        Greeting("Android")
+    // Keep NavController in sync with selected tab
+    androidx.compose.runtime.LaunchedEffect(currentTab) {
+        val route = currentTab.name.lowercase()
+        if (navController.currentDestination?.route != route) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
     }
 }
