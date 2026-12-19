@@ -10,7 +10,7 @@ fi
 # Derive next version from latest tag (default 1.0 if no tags yet)
 LAST_TAG=$(git tag --sort=-v:refname | head -1)
 if [[ -z "$LAST_TAG" ]]; then
-    NEXT="1.0"
+    NEXT="0.1"
 else
     BASE="${LAST_TAG#v}"          # strip leading 'v'
     MAJOR="${BASE%.*}"
