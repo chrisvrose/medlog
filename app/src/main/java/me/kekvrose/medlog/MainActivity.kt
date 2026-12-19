@@ -14,6 +14,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -23,6 +24,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import me.kekvrose.medlog.data.ExportRepository
+import me.kekvrose.medlog.data.MedlogDatabase
 import me.kekvrose.medlog.ui.AddEditCaseScreen
 import me.kekvrose.medlog.ui.CaseViewModel
 import me.kekvrose.medlog.ui.LogScreen
@@ -57,6 +60,10 @@ fun MedlogApp() {
     val caseViewModel: CaseViewModel = viewModel(factory = CaseViewModel.Factory)
     var currentTab by rememberSaveable { mutableStateOf(TopLevelDestination.LOG) }
     val navController = rememberNavController()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val exportRepository = remember(context) {
+        ExportRepository(MedlogDatabase.getInstance(context).caseDao())
+    }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -116,7 +123,9 @@ fun MedlogApp() {
             composable(
                 route = "settings"
             ) {
-                SettingsScreen()
+                SettingsScreen(
+                    onExportJson = { exportRepository.exportAllCasesToJson(context) }
+                )
             }
         }
     }

@@ -2,6 +2,10 @@
     <string name="app_name">Medlog</string>
     <string name="restore_from_backup">Restore from backup</string>
     <string name="restore_text_subtitle">Re-import download into local database</string>
+    <string name="export_category_name">Export</string>
+    <string name="export_json_title">Export to JSON</string>
+    <string name="export_json_subtitle">Save all cases as a JSON file in Downloads</string>
+    <string name="export_json_in_progress">Exporting…</string>
     <string name="backup_category_name"><![CDATA[Backup & Restore]]></string>
     <string name="never_backed_up">Never backed up</string>
     <string name="last_backup">Last backup: %1$s</string>
