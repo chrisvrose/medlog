@@ -36,7 +36,7 @@ jobs:
         run: ./gradlew assembleRelease
 
       - name: Upload to GitHub Release
-        uses: actions/create-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: app/build/outputs/apk/release/app-release.apk
           name: ${{ github.ref_name }}
