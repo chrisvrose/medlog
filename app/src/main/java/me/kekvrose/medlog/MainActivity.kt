@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -25,6 +26,7 @@ import androidx.navigation.navArgument
 import me.kekvrose.medlog.ui.AddEditCaseScreen
 import me.kekvrose.medlog.ui.CaseViewModel
 import me.kekvrose.medlog.ui.LogScreen
+import me.kekvrose.medlog.ui.SettingsScreen
 import me.kekvrose.medlog.ui.TagsScreen
 import me.kekvrose.medlog.ui.theme.MedlogTheme
 import java.util.UUID
@@ -47,6 +49,7 @@ enum class TopLevelDestination(
 ) {
     LOG("Log", Icons.Default.Home),
     TAGS("Tags", Icons.AutoMirrored.Filled.List),
+    SETTINGS("Settings", Icons.Default.Settings)
 }
 
 @Composable
@@ -109,6 +112,11 @@ fun MedlogApp() {
                     viewModel = caseViewModel,
                     onNavigateBack = { navController.popBackStack() },
                 )
+            }
+            composable(
+                route = "settings"
+            ) {
+                SettingsScreen()
             }
         }
     }
