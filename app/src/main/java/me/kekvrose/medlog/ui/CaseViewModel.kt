@@ -45,10 +45,10 @@ class CaseViewModel(
             if (tag == null) repository.getAllCases()
             else repository.getCasesByTag(tag)
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val tagCounts: StateFlow<List<TagCount>> = repository.getTagCounts()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun setTagFilter(tag: String?) {
         activeTagFilter.value = tag

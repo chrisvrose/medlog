@@ -2,15 +2,14 @@ package me.kekvrose.medlog.ui
 
 import android.app.Application
 import app.cash.turbine.test
-import io.mockk.coEvery
 import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -28,7 +27,7 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class CaseViewModelTest {
 
-    private val testDispatcher = StandardTestDispatcher()
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     private lateinit var repository: CaseRepository
     private lateinit var viewModel: CaseViewModel
@@ -40,16 +39,21 @@ class CaseViewModelTest {
         tags = tags,
     )
 
+    private fun buildViewModel(
+        casesFlow: MutableStateFlow<List<Case>> = MutableStateFlow(emptyList()),
+        tagCountsFlow: MutableStateFlow<List<TagCount>> = MutableStateFlow(emptyList()),
+    ): CaseViewModel {
+        every { repository.getAllCases() } returns casesFlow
+        every { repository.getTagCounts() } returns tagCountsFlow
+        every { repository.getCasesByTag(any()) } returns MutableStateFlow(emptyList())
+        return CaseViewModel(application = mockk(relaxed = true), repository = repository)
+    }
+
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         repository = mockk()
-        // defaults so the ViewModel can collect its flows during init
-        every { repository.getAllCases() } returns flowOf(emptyList())
-        every { repository.getTagCounts() } returns flowOf(emptyList())
-
-        val app = mockk<Application>(relaxed = true)
-        viewModel = CaseViewModel(application = app, repository = repository)
+        viewModel = buildViewModel()
     }
 
     @After
@@ -62,13 +66,9 @@ class CaseViewModelTest {
     @Test
     fun `cases defaults to getAllCases when no filter set`() = runTest {
         val allCases = listOf(makeCase(diagnosis = "A"))
-        every { repository.getAllCases() } returns flowOf(allCases)
-        every { repository.getTagCounts() } returns flowOf(emptyList())
-        val app = mockk<Application>(relaxed = true)
-        val vm = CaseViewModel(application = app, repository = repository)
+        val vm = buildViewModel(casesFlow = MutableStateFlow(allCases))
 
         vm.cases.test {
-            advanceUntilIdle()
             assertEquals(allCases, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -77,13 +77,12 @@ class CaseViewModelTest {
     @Test
     fun `setTagFilter switches to getCasesByTag flow`() = runTest {
         val spinalCase = makeCase(tags = listOf("spinal"))
-        every { repository.getCasesByTag("spinal") } returns flowOf(listOf(spinalCase))
+        every { repository.getCasesByTag("spinal") } returns MutableStateFlow(listOf(spinalCase))
 
         viewModel.cases.test {
-            awaitItem() // initial empty list from getAllCases default
+            awaitItem() // initial empty list
 
             viewModel.setTagFilter("spinal")
-            advanceUntilIdle()
 
             val filtered = awaitItem()
             assertEquals(1, filtered.size)
@@ -95,21 +94,17 @@ class CaseViewModelTest {
     @Test
     fun `setTagFilter(null) reverts to getAllCases`() = runTest {
         val allCases = listOf(makeCase())
-        every { repository.getAllCases() } returns flowOf(allCases)
-        every { repository.getCasesByTag("spinal") } returns flowOf(emptyList())
+        every { repository.getCasesByTag("spinal") } returns MutableStateFlow(emptyList())
+        val vm = buildViewModel(casesFlow = MutableStateFlow(allCases))
 
-        viewModel.cases.test {
-            awaitItem() // initial from getAllCases
+        vm.cases.test {
+            awaitItem() // initial allCases
 
-            viewModel.setTagFilter("spinal")
-            advanceUntilIdle()
+            vm.setTagFilter("spinal")
             awaitItem() // empty filtered list
 
-            viewModel.setTagFilter(null)
-            advanceUntilIdle()
-
-            val reverted = awaitItem()
-            assertEquals(allCases, reverted)
+            vm.setTagFilter(null)
+            assertEquals(allCases, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -145,13 +140,9 @@ class CaseViewModelTest {
     @Test
     fun `tagCounts emits from repository`() = runTest {
         val counts = listOf(TagCount("spinal", 5), TagCount("paeds", 2))
-        every { repository.getTagCounts() } returns flowOf(counts)
-        every { repository.getAllCases() } returns flowOf(emptyList())
-        val app = mockk<Application>(relaxed = true)
-        val vm = CaseViewModel(application = app, repository = repository)
+        val vm = buildViewModel(tagCountsFlow = MutableStateFlow(counts))
 
         vm.tagCounts.test {
-            advanceUntilIdle()
             assertEquals(counts, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
