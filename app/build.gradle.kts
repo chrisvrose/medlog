@@ -12,6 +12,10 @@ val localProps = Properties().apply {
     if (f.exists()) load(f.inputStream())
 }
 
+val versionProps = Properties().apply {
+    load(rootProject.file("version.properties").inputStream())
+}
+
 fun localOrEnv(key: String): String? = localProps.getProperty(key) ?: System.getenv(key)
 
 android {
@@ -24,8 +28,8 @@ android {
         applicationId = "me.kekvrose.medlog"
         minSdk = 35
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = versionProps["VERSION_CODE"].toString().toInt()
+        versionName = versionProps["VERSION_NAME"].toString()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

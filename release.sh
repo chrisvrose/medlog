@@ -7,27 +7,23 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
     exit 1
 fi
 
-# Derive next version from latest tag (default 1.0 if no tags yet)
-LAST_TAG=$(git tag --sort=-v:refname | head -1)
-if [[ -z "$LAST_TAG" ]]; then
-    NEXT="0.1"
-else
-    BASE="${LAST_TAG#v}"          # strip leading 'v'
-    MAJOR="${BASE%.*}"
-    MINOR="${BASE##*.}"
-    NEXT="$MAJOR.$(( MINOR + 1 ))"
-fi
+# Read current version
+CURRENT_NAME=$(grep VERSION_NAME version.properties | cut -d= -f2)
+CURRENT_CODE=$(grep VERSION_CODE version.properties | cut -d= -f2)
 
-TAG="v$NEXT"
+# Bump patch (0.x.y -> 0.x.y+1)
+MAJOR="${CURRENT_NAME%%.*}"
+REST="${CURRENT_NAME#*.}"
+MINOR="${REST%.*}"
+PATCH="${REST##*.}"
+NEXT_NAME="$MAJOR.$MINOR.$(( PATCH + 1 ))"
+NEXT_CODE=$(( CURRENT_CODE + 1 ))
+TAG="v$NEXT_NAME"
 
-# Bump versionCode by 1
-CURRENT_CODE=$(grep 'versionCode\s*=' app/build.gradle.kts | grep -o '[0-9]\+')
-NEW_CODE=$(( CURRENT_CODE + 1 ))
+sed -i "s/VERSION_NAME=.*/VERSION_NAME=$NEXT_NAME/" version.properties
+sed -i "s/VERSION_CODE=.*/VERSION_CODE=$NEXT_CODE/" version.properties
 
-sed -i "s/versionCode = $CURRENT_CODE/versionCode = $NEW_CODE/" app/build.gradle.kts
-sed -i "s/versionName = \".*\"/versionName = \"$NEXT\"/" app/build.gradle.kts
-
-git add app/build.gradle.kts
+git add version.properties
 git commit -m "release $TAG"
 git tag "$TAG"
 
